@@ -1,0 +1,9 @@
+# What the Docker build doesn't need to see
+**/bin
+**/obj
+.git
+.vs
+docs
+Hello_Eliza.Tests
+*.md
+*.png

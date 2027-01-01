@@ -1,9 +1,25 @@
+using Microsoft.AspNetCore.Http.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+
+// .me and .si are other names for hello-eliza.net: same page, one address.
+// Runs first, so the other two names never do anything but redirect.
+string[] otherNames = ["hello-eliza.me", "hello-eliza.si"];
+app.Use(async (context, next) =>
+{
+    if (otherNames.Contains(context.Request.Host.Host, StringComparer.OrdinalIgnoreCase))
+    {
+        context.Response.Redirect("https://hello-eliza.net" + context.Request.GetEncodedPathAndQuery(), permanent: true);
+        return;
+    }
+    await next(context);
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -20,6 +36,9 @@ app.UseRouting();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Railway asks here before it sends visitors to a new deploy
+app.MapHealthChecks("/health");
 
 // Controller route
 app.MapControllerRoute(
